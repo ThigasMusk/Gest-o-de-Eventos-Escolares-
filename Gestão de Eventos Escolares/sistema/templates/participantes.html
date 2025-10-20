@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Gestão de Participantes</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal" onclick="prepareAddModal()">
+        <i class="bi bi-person-plus"></i> Novo Participante
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('participantes') }}" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="busca" placeholder="Buscar por nome ou e-mail..." value="{{ request.args.get('busca', '') }}">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-secondary">Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card p-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome Completo</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in participantes %}
+            <tr>
+                <td>{{ p.id_participante }}</td>
+                <td>{{ p.nome_completo }}</td>
+                <td>{{ p.email }}</td>
+                <td>{{ p.telefone }}</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" onclick="prepareEditModal({{ p|tojson }})">
+                        <i class="bi bi-pencil-square"></i> Editar
+                    </button>
+                    <form action="{{ url_for('delete_participante', id=p.id_participante) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este participante?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i> Excluir
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">Nenhum participante encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="participanteForm" method="POST">
+                    <div class="mb-3">
+                        <label for="nome_completo" class="form-label">Nome Completo</label>
+                        <input type="text" class="form-control" id="nome_completo" name="nome_completo" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="telefone" class="form-label">Telefone (Opcional)</label>
+                            <input type="tel" class="form-control" id="telefone" name="telefone">
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const formModal = new bootstrap.Modal(document.getElementById('formModal'));
+    const modalTitle = document.getElementById('modalTitle');
+    const participanteForm = document.getElementById('participanteForm');
+    
+    function prepareAddModal() {
+        modalTitle.innerText = 'Adicionar Novo Participante';
+        participanteForm.action = "{{ url_for('add_participante') }}";
+        participanteForm.reset();
+    }
+
+    function prepareEditModal(participante) {
+        modalTitle.innerText = 'Editar Participante';
+        participanteForm.action = `/participantes/update/${participante.id_participante}`;
+        
+        document.getElementById('nome_completo').value = participante.nome_completo;
+        document.getElementById('email').value = participante.email;
+        document.getElementById('telefone').value = participante.telefone;
+        
+        formModal.show();
+    }
+</script>
+{% endblock %}

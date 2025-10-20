@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Gestão de Eventos</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal" onclick="prepareAddModal()">
+        <i class="bi bi-plus-circle"></i> Novo Evento
+    </button>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('eventos') }}" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="busca" placeholder="Buscar evento por título..." value="{{ request.args.get('busca', '') }}">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-secondary">Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card p-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Data e Hora</th>
+                <th>Local</th>
+                <th>Vagas Totais</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td>{{ evento.titulo }}</td>
+                <td>{{ evento.data_obj.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ evento.local }}</td>
+                <td>{{ evento.vagas_totais }}</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" onclick="prepareEditModal({{ evento|tojson }})">
+                        <i class="bi bi-pencil-square"></i> Editar
+                    </button>
+                    <form action="{{ url_for('delete_evento', id=evento.id_evento) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este evento?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i> Excluir
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">Nenhum evento encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="eventoForm" method="POST">
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título do Evento</label>
+                        <input type="text" class="form-control" id="titulo" name="titulo" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data_hora_inicio" class="form-label">Data e Hora de Início</label>
+                            <input type="datetime-local" class="form-control" id="data_hora_inicio" name="data_hora_inicio" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="vagas_totais" class="form-label">Vagas Totais</label>
+                            <input type="number" class="form-control" id="vagas_totais" name="vagas_totais" min="0" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="local" class="form-label">Local (Opcional)</label>
+                        <input type="text" class="form-control" id="local" name="local">
+                    </div>
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição (Opcional)</label>
+                        <textarea class="form-control" id="descricao" name="descricao" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const formModal = new bootstrap.Modal(document.getElementById('formModal'));
+    const modalTitle = document.getElementById('modalTitle');
+    const eventoForm = document.getElementById('eventoForm');
+    
+    function prepareAddModal() {
+        modalTitle.innerText = 'Adicionar Novo Evento';
+        eventoForm.action = "{{ url_for('add_evento') }}";
+        eventoForm.reset();
+    }
+
+    function prepareEditModal(evento) {
+        modalTitle.innerText = 'Editar Evento';
+        eventoForm.action = `/eventos/update/${evento.id_evento}`;
+        
+        document.getElementById('titulo').value = evento.titulo;
+        // O JS lida com o formato de data 'YYYY-MM-DDTHH:MM' que vem do banco
+        // O banco nos dá 'YYYY-MM-DD HH:MM:SS', precisamos trocar o espaço por 'T'
+        const dataFormatada = evento.data_hora_inicio.replace(' ', 'T').substring(0, 16);
+        document.getElementById('data_hora_inicio').value = dataFormatada;
+        
+        document.getElementById('vagas_totais').value = evento.vagas_totais;
+        document.getElementById('local').value = evento.local;
+        document.getElementById('descricao').value = evento.descricao;
+        
+        formModal.show();
+    }
+</script>
+{% endblock %}

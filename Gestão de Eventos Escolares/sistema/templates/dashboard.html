@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Bem-vindo, {{ session['user_name'] }}!</h1>
+        <p class="col-md-8 fs-4"></p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Gestão de Eventos</h5>
+                <p class="card-text">Cadastre, edite e busque os eventos da escola.</p>
+                <a href="{{ url_for('eventos') }}" class="btn btn-primary">Ir para Eventos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Gestão de Participantes</h5>
+                <p class="card-text">Administre os dados dos participantes.</p>
+                <a href="{{ url_for('participantes') }}" class="btn btn-primary">Ir para Participantes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Gestão de Inscrições</h5>
+                <p class="card-text">Realize inscrições e controle as vagas.</p>
+                <a href="{{ url_for('inscricoes') }}" class="btn btn-primary">Ir para Inscrições</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

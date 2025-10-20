@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-5">
+        <h1>Registrar Inscrição</h1>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form action="{{ url_for('add_inscricao') }}" method="POST">
+                    
+                    <div class="mb-3">
+                        <label for="id_evento" class="form-label">1. Selecione o Evento</label>
+                        <select class="form-select" id="id_evento" name="id_evento" required>
+                            <option value="">Selecione um evento...</option>
+                            {% for ev in eventos %}
+                                <option value="{{ ev.id_evento }}" {% if ev.vagas_restantes <= 0 %}disabled{% endif %}>
+                                    {{ ev.titulo }} 
+                                    ({{ ev.vagas_restantes }} de {{ ev.vagas_totais }} vagas)
+                                    {% if ev.vagas_restantes <= 0 %} - LOTADO {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_participante" class="form-label">2. Selecione o Participante</label>
+                        <select class="form-select" id="id_participante" name="id_participante" required>
+                            <option value="">Selecione um participante...</option>
+                            {% for p in participantes %}
+                                <option value="{{ p.id_participante }}">{{ p.nome_completo }} ({{ p.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Realizar Inscrição</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <h2>Inscrições Confirmadas</h2>
+        <div class="card shadow-sm p-3">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Evento</th>
+                        <th>Participante</th>
+                        <th>Data da Inscrição</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for insc in inscricoes %}
+                    <tr>
+                        <td>{{ insc.titulo_evento }}</td>
+                        <td>{{ insc.nome_participante }}</td>
+                        <td>{{ insc.data_obj.strftime('%d/%m/%Y às %H:%M') }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_inscricao', id=insc.id_inscricao) }}" method="POST" onsubmit="return confirm('Cancelar esta inscrição?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">Nenhuma inscrição realizada ainda.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
